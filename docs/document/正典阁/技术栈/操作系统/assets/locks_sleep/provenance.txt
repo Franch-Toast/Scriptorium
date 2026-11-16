@@ -1,0 +1,52 @@
+锁与睡眠教学文档：源码节选来源清单
+获取日期：2026-11-13
+说明：只摘录正文核验所需片段。各段标注原始行号；完整实现及许可证见固定版本源文件。
+各区间之间有省略，节选不可独立编译。教学伪代码不是这些文件的逐字转写。
+
+文件：glibc-lowlevel-lock.h.txt
+版本：glibc 2.39
+源文件：sysdeps/nptl/lowlevellock.h
+URL：https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/nptl/lowlevellock.h
+原始行号：[(27, 42), (65, 69), (90, 106), (136, 160)]
+原始文件 SHA-256：9fd1a3da4e8f15f81ee68e72df0b7410e891a41e39513d6af6891ea9bdb79796
+节选文件 SHA-256：79f7d2a2bf6ecd8bc554f94dfde52e3ce673617cbea544d24f029b751f48e09e
+
+文件：glibc-lowlevel-wait.c.txt
+版本：glibc 2.39
+源文件：nptl/lowlevellock.c
+URL：https://github.com/bminor/glibc/blob/glibc-2.39/nptl/lowlevellock.c
+原始行号：[(24, 65)]
+原始文件 SHA-256：2a58fa1741d7c7733bac2b109eb259ec0b24a31bd999f3ba3ba4405811cf676e
+节选文件 SHA-256：4530f79e821fca1ff6521494f11556639f2efc261b86ea546050ca6f1bebe529
+
+文件：linux-futex-wait-wake.c.txt
+版本：Linux v6.6
+源文件：kernel/futex/waitwake.c
+URL：https://github.com/torvalds/linux/blob/v6.6/kernel/futex/waitwake.c
+原始行号：[(109, 138), (143, 186), (322, 362), (561, 632), (633, 658)]
+原始文件 SHA-256：42127e06304397d98a6695cc55eae6a739b3f096bf72e732bf0a6a109246b6a6
+节选文件 SHA-256：b7d03aebd2c513e3907d7db3b3643db2d595fbfdd85474b71e961585411aea64
+
+文件：linux-wait-event.h.txt
+版本：Linux v6.6
+源文件：include/linux/wait.h
+URL：https://github.com/torvalds/linux/blob/v6.6/include/linux/wait.h
+原始行号：[(303, 349)]
+原始文件 SHA-256：0fbb0479c5b62b4d08fca7e229a1708d13fdb0a7f0f77cec5dc6503ddf63cd83
+节选文件 SHA-256：9fc501e0efc7084dc1899599fd02edb6d16d05a236c8f20766f35cd860e23a3b
+
+文件：linux-hrtimer-sleep.c.txt
+版本：Linux v6.6
+源文件：kernel/time/hrtimer.c
+URL：https://github.com/torvalds/linux/blob/v6.6/kernel/time/hrtimer.c
+原始行号：[(1934, 1945), (2038, 2071)]
+原始文件 SHA-256：60d2fc17c09e7c44b1be3861cba60dbc3b11e4a5b501b6a778e25c2e7232175f
+节选文件 SHA-256：49c33f5ee87a794998a7734a29354702bace25ee9a5c9858eec5b8d6cb6da603
+
+文件：linux-scheduler.c.txt
+版本：Linux v6.6
+源文件：kernel/sched/core.c
+URL：https://github.com/torvalds/linux/blob/v6.6/kernel/sched/core.c
+原始行号：[(3760, 3790), (4199, 4235), (4289, 4295), (4331, 4353), (6621, 6659), (6687, 6703)]
+原始文件 SHA-256：3e50073f3f629ba54fc642115b3eb14d88fb1376e020d0a80731a2cf4832e8f6
+节选文件 SHA-256：e54748cd0bf4db6050742445045704edbd9a8fcdcb1c9ab1251f7ebc744c676e

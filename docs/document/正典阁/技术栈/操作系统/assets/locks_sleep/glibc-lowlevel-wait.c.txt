@@ -1,0 +1,49 @@
+版本：glibc 2.39
+源文件：nptl/lowlevellock.c
+完整源码与许可证：https://github.com/bminor/glibc/blob/glibc-2.39/nptl/lowlevellock.c
+说明：以下区间之间有省略，节选不可独立编译。
+
+===== 原文件第 24–65 行 =====
+void
+__lll_lock_wait_private (int *futex)
+{
+  if (atomic_load_relaxed (futex) == 2)
+    goto futex;
+
+  while (atomic_exchange_acquire (futex, 2) != 0)
+    {
+    futex:
+      LIBC_PROBE (lll_lock_wait_private, 1, futex);
+      futex_wait ((unsigned int *) futex, 2, LLL_PRIVATE); /* Wait if *futex == 2.  */
+    }
+}
+libc_hidden_def (__lll_lock_wait_private)
+
+void
+__lll_lock_wait (int *futex, int private)
+{
+  if (atomic_load_relaxed (futex) == 2)
+    goto futex;
+
+  while (atomic_exchange_acquire (futex, 2) != 0)
+    {
+    futex:
+      LIBC_PROBE (lll_lock_wait, 1, futex);
+      futex_wait ((unsigned int *) futex, 2, private); /* Wait if *futex == 2.  */
+    }
+}
+libc_hidden_def (__lll_lock_wait)
+
+void
+__lll_lock_wake_private (int *futex)
+{
+  lll_futex_wake (futex, 1, LLL_PRIVATE);
+}
+libc_hidden_def (__lll_lock_wake_private)
+
+void
+__lll_lock_wake (int *futex, int private)
+{
+  lll_futex_wake (futex, 1, private);
+}
+
