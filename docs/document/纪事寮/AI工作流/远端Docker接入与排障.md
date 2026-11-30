@@ -78,6 +78,30 @@ Herdr 桌面 App 的本地 hc
 
 **一个必须记住的坑：不要把 wrapper 装成宿主机的 Core，然后对宿主机 SSH target 跑 `hc machine add --install` 或 `hc machine update`。** 这两个操作可能把宿主机 `$HOME/.local/bin/herdr-core` 替换成真正的二进制文件，直接把转发脚本覆盖掉，连接就从"能用"变成"莫名奇妙连到了宿主机"。桌面入口保持 `--via` 方式；如果手机也要走 wrapper，单独管理那条路径，并在 Core 升级后重新验证它仍然指向容器。
 
+---
+
+这里需要注意，如果出现了远端使用的是sh，不是zsh等其他的shell：
+
+需要在 远端容器的 Herdr Core 配置里设置。例如：你的 infra-server 连接到 DEV_UBUNTU2404 容器，使用 dev 用户，所以配置文件是 /home/dev/.config/herdr-core/config.toml。
+
+容器里已经安装了 /usr/bin/zsh，而 Herdr Core 的进程环境没有 SHELL。herdr-infra-server 里的 zsh -c 负责执行连接命令。Workspace 新建终端时，由远端 Herdr Core 选择 shell。 
+
+在远端配置文件中加上这一行：
+
+~~~text
+shell = ["/usr/bin/zsh"]
+~~~
+
+可以直接使用下面的命令在本地执行，帮助你在远端创建。
+
+~~~shell
+herdr-infra-server 'mkdir -p ~/.config/herdr-core && (set -C; printf "%s\n" "shell = [\"/usr/bin/zsh\"]" > ~/.config/herdr-core/config.toml)'
+~~~
+
+配置在下一次启动终端时生效，无需重启 Herdr。
+
+
+
 ## 手机端：不能照抄桌面配置
 
 Herdr Mobile 的常规用法是从手机 SSH 到一个**能直接执行 `herdr-core connect` 的登录目标**。手机端不会去调用另一台电脑上的 `--via` 脚本。所以本环境这套"SSH 宿主机 → 本地再 `docker exec`"的桌面配置，手机上不能直接复制。
