@@ -134,7 +134,8 @@ SKILL 规定了一个明确顺序：
 - 路径深度必须是 `{lifecycle}/{class}/file.md`；
 - 文件名必须 `yyyy-mm-dd-topic.md`；
 - 禁止 `INDEX.md`；
-- 活跃笔记之间的相对 Markdown 链接必须有效。
+- 根目录只允许 `AGENTS.md`、`CLAUDE.md`、`README.md` 三份说明文档，散落的笔记直接报错；
+- 活跃笔记之间的相对 Markdown 链接必须有效：支持 `<...>` 尖括号写法，代码块和行内代码里的示例链接会被跳过。
 
 ### 2. `verify-agent-note-format`
 
@@ -153,15 +154,16 @@ SKILL 规定了一个明确顺序：
 
 检查归档封印：
 
+- 归档路径必须是 `archived/{class}/yyyy-mm-dd-topic.md`，`.zh.md` 和散落路径一律拒绝；
 - 头部布局逐行校验（`Status:` 与 `Archived:` 紧邻）；
-- `manifest.json` 里每个文件都有封印条目；
-- 每条目都有对应文件；
-- SHA-256 与磁盘内容一致；
-- append-only：有 git 时与基线 ref 对比，已封印条目被改/删即报错；无 git 自动降级为哈希自校验。
+- `manifest.json` 必须是 `{ "version": 1, "files": {...} }`，封印值必须是 `sha256:` 加 64 位十六进制；
+- 归档文件与封印条目一一对应，SHA-256 与磁盘内容一致（按去 BOM、换行统一为 LF 后的文本计算）；
+- append-only：有 git 时与基线 ref 对比，已封印条目被改/删即报错。基线 ref 解析不到提交就报错，不会当成「没有历史」；合法提交里没有 `manifest.json` 才算零条旧封印；
+- 无 git 或仓库还没有提交时降级为哈希自校验，并打印提示。
 
 ### 4. `archive-agent-note`
 
-一键归档：插入 `Archived:` 行、物理移动、写入封印、报告入站死链。可选 `--superseded-by`，在新笔记末尾补互链。
+一键归档。先做全量预检（源笔记通过 `implemented` 格式校验、不是 `.zh.md`、目标不存在、`manifest.json` 合法、`--superseded-by` 指向另一篇活跃笔记），任一不过即退出且不改文件。之后在 `.agents/notes/.archive.lock` 排他锁内按「写归档（插入 `Archived:` 行）→ 写封印 → 删除源文件 → 补互链」顺序落盘，最后报告入站死链。
 
 ### 5. `check-note-anchors`
 
@@ -222,7 +224,7 @@ README 给了一段可以直接抄的规则：
 | **语言** | 英中双语三件套（`.md` / `.zh.md` / `.i18n.yaml`） | 中文单语；头块保持英文以便脚本核对 |
 | **门禁** | `doc-sync` 里跑分类、格式、归档三条 | 三个 verify 脚本 + 可选锚点软报告 |
 | **分类** | 同样六类封闭集 | 对齐 |
-| **归档** | 三件套一起移动、边车哈希、append-only manifest | 单文件 + SHA-256 manifest |
+| **归档** | 三件套一起移动、边车哈希、append-only manifest | 单文件 + SHA-256 manifest；哈希按规范化文本计算，宿主不用配 `.gitattributes` |
 | **额外** | 分类门禁、文档站点投影、词数预算等 | 无 |
 | **新增** | — | `check-note-anchors` 软报告、npm scripts 约定、中文模板 |
 
@@ -233,7 +235,7 @@ README 给了一段可以直接抄的规则：
 - Skill 用渐进披露组织：`SKILL.md` 管流程与红线，`references/` 管细节，`scripts/` 管强制。
 - 红线放在最前面，先拦「要不要写」，防止模型过度产出。
 - 检索四法与交互协议，把「查事实」和「拍决策」分开。
-- 三个 verify 脚本分别管结构、格式、封印；归档 CLI 负责封存与死链报告。
+- 三个 verify 脚本分别管结构、格式、封印；归档 CLI 先预检再在锁内顺序落盘，最后报告死链。
 - 它是 DSH 方法的裁剪移植：保留骨架，去掉双语与站点复杂度。
 
 下一篇：[07 落地：在真实项目里跑起来](./07-落地：在真实项目里跑起来.md)
